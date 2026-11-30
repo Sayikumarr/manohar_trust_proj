@@ -3,6 +3,7 @@ from manohar_admin.forms import captchaForm
 from manohar_admin.models import FAQ, Contact, Gallery_pic, JoinMT, MediaPost, Poster,Event_Vol_Spon_Count,Eventschedule, Program, TeamMate, YoutubeVideo
 from django.conf import settings
 from django.core.mail import send_mail
+from .messaging import send_member_welcome_email
 
 def index_view(request):
     posts = Poster.objects.all()
@@ -103,7 +104,7 @@ def contact_view(request):
                 }
                     
                 # Send POST request to the external API
-                response = requests.post('https://pavitech.in/tbi/send_notification', json=data_to_send)
+                response = requests.post('https://initiostudio.in/tbi/send_notification', json=data_to_send)
                     
             except:
                     pass
@@ -167,25 +168,15 @@ def joinPage(request):
         skills=request.POST['skills']
         Message=request.POST['Message']
         if request.POST['Captcha']=='0110':
-            subject = 'Your Details are submited Successfully @ ManoharTrust'
-            message = f'''Hi {name}, Thank You for showing interest to join Our Manohar Trust Member... 
-                             Name: {name}
-                             Father Name: {fname}
-                             Mother Name: {mname}
-                             Email: {email}
-                             Contact Number: {phone}
-                             WhatsApp Number: {waphone}
-                             Blood Group: {bloodg}
-                             Present Address: {CAddress}
-                             Permanent Adress: {PAddress}
-                             Profession: {profession}
-                             Serve: {serve}
-                             Interested: {interested}
-                             Skills: {skills}
-                             Message: {Message}'''
-            email_from = settings.EMAIL_HOST_USER
-            recipient_list = [email,'manoharsevasamithi@manohartrust.org', 'sayikumar@manohartrust.org',]
-            send_mail( subject, message, email_from, recipient_list )
+            send_member_welcome_email(
+                name=name,
+                email=email,
+                phone=phone,
+                waphone=waphone,
+                bloodg=bloodg,
+                profession=profession,
+                skills=skills
+            )
             newjoin = JoinMT(fullName = name,
                             fatherName = fname,
                             montherName = mname,
@@ -205,7 +196,7 @@ def joinPage(request):
             try:
                 # Dispatch real-time push notification for new JoinMT membership request
                 requests.post(
-                    'https://pavitech.in/tbi/send_notification',
+                    'https://initiostudio.in/tbi/send_notification',
                     json={
                         'title': 'New Manohar Trust Member Request',
                         'body': f'Name: {name}, Phone: {phone}, Profession: {profession}',
